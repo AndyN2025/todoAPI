@@ -1,24 +1,27 @@
 import { Controller, Get, Post, Body, Param } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
+import { UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt/jwt.guard';
 
 @Controller('tasks')
 export class TasksController {
     constructor( private readonly taskService: TasksService){ }
 
+    @UseGuards(JwtAuthGuard)
     @Get()
-    getAll(){
+    async getAll(){
         return this.taskService.getAll()
     }
 
     @Post()
-    create(@Body() createTaskDto: CreateTaskDto){
-        return this.taskService.create(createTaskDto.title)
+    async create(@Body() createTaskDto: CreateTaskDto){
+        return this.taskService.create(createTaskDto)
     }
 
     @Post(':id/toggle')
-    toggle(@Param('id') id: string){
-        return this.taskService.toogle(Number(id))
+    async toggle(@Param('id') id: string){
+        return this.taskService.toggle(Number(id))
     }
 
 }

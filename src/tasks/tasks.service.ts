@@ -1,31 +1,33 @@
 import { Injectable } from '@nestjs/common';
-import { Task } from './task.interface';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Task } from './entities/task.entity';
+import { CreateTaskDto } from './dto/create-task.dto';
 
 @Injectable()
 export class TasksService {
-    private tasks: Task[] = [];
-    private idCounter = 1;
 
-    getAll(): Task[]{
-        return this.tasks
-    }
+  constructor(
+    @InjectRepository(Task)
+    private readonly taskRepository: Repository<Task>,
+  ) {}
 
-    create(title: string): Task{
-        const newTask: Task = {
-            id: this.idCounter++,
-            title,
-            completed: false
-        }
+  async getAll(): Promise<Task[]> {
+    return this.taskRepository.find();
+  }
 
-        this.tasks.push(newTask);
-        return newTask
-    }
+  async create(createTaskDto: CreateTaskDto): Promise<Task> {
+    const task = this.taskRepository.create(createTaskDto);
+    return this.taskRepository.save(task);
+  }
 
-    toogle(id: number): Task | undefined{
-        const task = this.tasks.find( t => t.id === id)
-        if(task){
-            task.completed = !task.completed
-        }
-        return task
-    }
+  async toggle(id: number): Promise<Task | null> {
+    const task = await this.taskRepository.findOneBy({ id });
+
+    if (!task) return null;
+
+    task.completed = !task.completed;
+
+    return this.taskRepository.save(task);
+  }
 }
